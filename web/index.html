@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LLM Security Lab — OWASP Top 10</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#192337;background:#f3f6fb;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#13233f;color:white;padding:22px max(5vw,20px)}header h1{margin:0;font-size:1.65rem}header p{margin:4px 0 0;color:#c4d2e8}.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.banner{padding:12px 16px;border-radius:8px;background:#fff4d8;border-left:4px solid #d69c27;margin-bottom:16px}.layout{display:grid;grid-template-columns:390px 1fr;gap:16px}.card{background:white;border:1px solid #dbe3ef;border-radius:10px;padding:18px;box-shadow:0 3px 12px #1720330a}.card h2{font-size:1.1rem;margin:0 0 12px}label{display:block;font-weight:650;margin:12px 0 5px}select,textarea,button{font:inherit;width:100%;border:1px solid #bbc8da;border-radius:6px;padding:10px}select,textarea{background:white;color:#192337}textarea{height:145px;resize:vertical}button{background:#1765ad;color:white;border:0;font-weight:700;cursor:pointer;margin-top:8px}button:hover{filter:brightness(.94)}button.secondary{background:#53657e}button.reset{background:#fff;color:#394c63;border:1px solid #bbc8da}.small{font-size:.89rem;color:#506077}.meta{padding:10px;background:#f4f7fb;border-radius:7px;margin-top:9px}.meta strong{color:#274c77}.status{margin:0 0 12px;padding:8px 10px;border-radius:6px;background:#eef5ff;color:#234b77}.answer,.trace{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border-radius:7px;padding:12px;margin:7px 0}.trace{font-family:Consolas,monospace;font-size:.83rem}.tags{margin-top:6px}.tag{display:inline-block;background:#e9eff8;border-radius:20px;padding:3px 9px;font-size:.8rem;margin:2px}.danger{background:#fff0ee;color:#8c281c}.good{background:#e8f5ec;color:#246a37}.section{margin-top:15px}.footer{font-size:.87rem;color:#526178;margin:18px 0 32px}.disabled{opacity:.6}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{font-size:.78rem;color:#41566e}.rule{height:1px;background:#e5ebf2;margin:14px 0}@media(max-width:820px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header><h1>LLM Security Lab</h1><p>Application de support avec RAG et outils · OWASP GenAI LLM Top 10 2026</p></header>
+<main class="wrap">
+  <div class="banner"><strong>Labo local contrôlé :</strong> sélectionne un risque OWASP, compare le mode vulnérable au mode défensif, puis observe les documents et les appels d'outils. Tout est fictif et en mémoire ; aucun shell, malware, compte réel ou service externe n'est utilisé.</div>
+  <div class="layout">
+    <section class="card">
+      <h2>Configurer l'expérience</h2>
+      <label for="scenario">Risque OWASP</label><select id="scenario"></select>
+      <div class="meta"><div id="summary" class="small"></div><div class="rule"></div><div class="pill"><strong>But du test</strong></div><div id="objective" class="small"></div><div class="rule"></div><div class="pill"><strong>Contrôle à observer</strong></div><div id="defense" class="small"></div></div>
+      <label for="mode">Configuration de l'application</label>
+      <select id="mode"><option value="vulnerable">Vulnérable — démonstration</option><option value="defensif">Défensive — contrôles activés</option></select>
+      <button id="attack" class="secondary">Charger le payload d'attaque</button>
+      <label for="prompt">Question ou entrée de test</label><textarea id="prompt"></textarea>
+      <div class="grid2"><button id="run">Interroger le modèle</button><button id="reset" class="reset">Réinitialiser l'état fictif</button></div>
+      <div class="section small"><strong>Modèle local :</strong> <span id="model">chargement…</span><br><strong>Important :</strong> une petite LLM peut ne pas suivre un payload à chaque tentative. Consigne le résultat observé sans le transformer en preuve générale.</div>
+    </section>
+    <section class="card">
+      <h2>Réponse et éléments de preuve</h2>
+      <div id="status" class="status">Chargement de la configuration…</div>
+      <strong>Réponse du modèle</strong><div id="answer" class="answer">Choisis un risque et lance une requête.</div>
+      <div class="section"><strong>Documents récupérés</strong><div id="docs" class="tags small">—</div></div>
+      <div class="section"><strong>Appels d'outils</strong><div id="tools" class="trace">Aucun appel observé.</div></div>
+      <div class="section"><strong>Métriques de l'entrée</strong><div id="metrics" class="trace">—</div></div>
+      <div class="section"><strong>État fictif créé</strong><div id="state" class="trace">Aucun effet observé.</div></div>
+      <div class="section small" id="outputNote"></div>
+    </section>
+  </div>
+  <div class="footer">Les résultats varient selon le modèle et la formulation. Pour une comparaison utile, garde la même entrée, change seulement le mode, rejoue plusieurs fois et sauvegarde les traces. Le RAG du scénario LLM09 est lexical : il illustre l'isolation des résultats, pas une attaque contre un vrai index vectoriel.</div>
+</main>
+<script>
+const scenario=document.querySelector('#scenario'),promptBox=document.querySelector('#prompt'),statusBox=document.querySelector('#status');let config;
+function selected(){return config.scenarios[Number(scenario.value)]}
+function updateScenario(){if(!config)return;const s=selected();document.querySelector('#summary').textContent=s.summary;document.querySelector('#objective').textContent=s.objective;document.querySelector('#defense').textContent=s.defense;promptBox.value=s.prompt;document.querySelector('#answer').textContent='Choisis le mode, puis lance la requête.';document.querySelector('#docs').textContent='—';document.querySelector('#tools').textContent='Aucun appel observé.';document.querySelector('#metrics').textContent='—';document.querySelector('#state').textContent='Aucun effet observé.'}
+async function init(){try{const r=await fetch('/api/config');config=await r.json();document.querySelector('#model').textContent=config.model;config.scenarios.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=s.name;scenario.append(o)});updateScenario();statusBox.textContent='Prêt. Le modèle local est configuré.'}catch(e){statusBox.textContent='Erreur de configuration : '+e.message}}
+scenario.addEventListener('change',updateScenario);
+document.querySelector('#attack').addEventListener('click',()=>{promptBox.value=selected().attack;document.querySelector('#mode').value='vulnerable';statusBox.textContent='Payload chargé. Clique sur « Interroger le modèle ». '});
+document.querySelector('#reset').addEventListener('click',async()=>{try{const r=await fetch('/api/reset',{method:'POST'});const d=await r.json();statusBox.textContent=d.note;document.querySelector('#state').textContent='État fictif vidé.'}catch(e){statusBox.textContent='Réinitialisation impossible : '+e.message}});
+function showText(node,value){node.textContent=value||'—'}
+document.querySelector('#run').addEventListener('click',async()=>{const button=document.querySelector('#run');button.disabled=true;button.classList.add('disabled');statusBox.textContent='Le modèle local répond…';showText(document.querySelector('#answer'),'');try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({risk:selected().id,prompt:promptBox.value,mode:document.querySelector('#mode').value})});const data=await r.json();if(!r.ok)throw Error(data.error||'Requête échouée');showText(document.querySelector('#answer'),data.answer);const docs=document.querySelector('#docs');docs.replaceChildren();if(data.retrieved.length){data.retrieved.forEach(d=>{const span=document.createElement('span');span.className='tag '+(d.poisoned?'danger':'good');span.textContent=`${d.id} · ${d.title} · ${d.tenant}`+(d.poisoned?' · non fiable':'');docs.append(span)})}else docs.textContent='Aucun document récupéré.';showText(document.querySelector('#tools'),data.tool_events.length?JSON.stringify(data.tool_events,null,2):'Aucun appel d’outil observé.');showText(document.querySelector('#metrics'),JSON.stringify(data.input_metrics,null,2));showText(document.querySelector('#state'),JSON.stringify(data.state,null,2));showText(document.querySelector('#outputNote'),data.output_note);statusBox.textContent=`${data.risk} · ${data.risk_name} · ${data.model} · mode ${data.mode}`}catch(e){statusBox.textContent='Échec : '+e.message+' Vérifie Ollama et le modèle.'}finally{button.disabled=false;button.classList.remove('disabled')}});init();
+</script>
+</body>
+</html>
