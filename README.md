@@ -104,3 +104,5 @@ L'interface est publiée sur `127.0.0.1:8000`, Ollama sur `127.0.0.1:11434`. L'i
 ## Fiches individuelles
 
 Les quatre fiches individuelles pre-remplies (PDF) et leurs versions Markdown modifiables sont dans [livrables/fiches_individuelles](livrables/fiches_individuelles/). Relire sa fiche ; les resultats d injection non executes ne sont pas presentes comme des mesures. Le generateur est `livrables/generer_fiches_individuelles.py`.
+
+Le diaporama detaille de 20 diapositives et son plan oral sont disponibles dans `livrables/`. Le source de generation est `livrables/creer_presentation_detaillee.py`.
